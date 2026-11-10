@@ -1,0 +1,44 @@
+html, body { margin: 0; height: 100%; font-family: sans-serif; }
+#toolbar {
+  height: 44px; display: flex; align-items: center; gap: 8px;
+  padding: 0 10px; background: #24272b; color: #eee;
+}
+#toolbar button {
+  background: #3a3f45; color: #eee; border: 1px solid #555; border-radius: 4px;
+  padding: 6px 12px; cursor: pointer; font-size: 13px;
+}
+#toolbar button:hover { background: #4a5058; }
+#toolbar .title { font-weight: bold; margin-right: 12px; }
+#main { position: absolute; top: 44px; bottom: 0; left: 0; right: 0; display: flex; }
+#workspaceArea { flex: 1 1 auto; height: 100%; min-width: 0; overflow: hidden; position: relative; }
+#previewArea {
+  flex: 0 0 340px; height: 100%; display: flex; flex-direction: column;
+  border-left: 2px solid #ccc; background: #1e1e1e;
+}
+#previewHeader {
+  padding: 6px 10px; background: #2d2d2d; color: #bbb; font-size: 12px;
+  border-bottom: 1px solid #444;
+}
+#previewCode {
+  flex: 1; margin: 0; padding: 10px; color: #d4d4d4; background: #1e1e1e;
+  font-family: Consolas, "Courier New", monospace; font-size: 13px;
+  overflow: auto; white-space: pre;
+}
+
+/* Toolbox category flyout: read as a themed dropdown drawer instead of a
+   jarring flat popup — dark panel, soft shadow, and an eased slide when
+   Blockly repositions it on open/scroll. Colours only, no layout/JS hooks
+   touched, so drag-out-of-flyout and auto-close behavior are untouched. */
+.blocklyFlyout {
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(3px 6px 16px rgba(0, 0, 0, 0.45));
+  /* Blockly's toolbox has a hardcoded z-index (70); without this the
+     flyout - even repositioned into the toolbox's reserved space - renders
+     and receives clicks underneath it. */
+  z-index: 75 !important;
+}
+.blocklyFlyoutBackground { fill: #2c2f33; fill-opacity: 0.98; }
+.blocklyFlyoutLabelText { fill: #ddd; }
+.blocklyFlyoutButtonBackground { fill: #3a3f45; stroke: #555; }
+.blocklyFlyoutButtonShadow { fill-opacity: 0; }
+.blocklyFlyoutScrollbar .blocklyScrollbarHandle { fill: #6a6f75; }
