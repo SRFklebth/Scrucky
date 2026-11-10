@@ -1,3 +1,41 @@
+# Dependencies
 node_modules/
+.npm/
+
+# Build / generated output
+vendor/
 dist/
+build/
+
+# Logs
 *.log
+npm-debug.log*
+logs/
+
+# Local TLS-proxy root CAs (e.g. Zscaler) — environment-specific, never commit
+certs/*
+!certs/.gitkeep
+!certs/README.md
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Misc
+*.tmp
+.cache/
