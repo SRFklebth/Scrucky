@@ -63,7 +63,7 @@ const toolbox = {
 
 const workspace = Blockly.inject('workspaceArea', {
   toolbox,
-  media: 'node_modules/blockly/media/',
+  media: 'vendor/blockly/media/',
   trashcan: true,
   zoom: { controls: true, wheel: true, startScale: 0.9 },
   grid: { spacing: 20, length: 3, colour: '#333', snap: true },
@@ -122,34 +122,67 @@ workspace.addChangeListener((e) => {
 });
 updatePreview();
 
-document.getElementById('btnSaveScript').addEventListener('click', async () => {
+// Browser-native file I/O. The app is served as static files over the
+// network, so import/export go through the browser's download (Blob + anchor)
+// and upload (hidden <input type="file">) rather than Electron native dialogs.
+function downloadText(filename, text, mime) {
+  const blob = new Blob([text], { type: mime || 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  // Revoke on the next tick so the download has a chance to start first.
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function pickTextFile(accept) {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = accept || '';
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (!file) return resolve(null);
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => resolve(null);
+      reader.readAsText(file);
+    });
+    // Some browsers only fire 'change' when the element is in the DOM.
+    input.style.display = 'none';
+    document.body.appendChild(input);
+    input.click();
+    input.addEventListener('change', () => input.remove(), { once: true });
+  });
+}
+
+document.getElementById('btnSaveScript').addEventListener('click', () => {
   const code = updatePreview();
-  const res = await window.scrucky.saveScript(code);
-  if (res.ok) console.log('Saved to', res.filePath);
+  downloadText('payload.txt', code, 'text/plain');
 });
 
 document.getElementById('btnOpenScript').addEventListener('click', async () => {
-  const res = await window.scrucky.openScript();
-  if (res.ok) {
-    importScript(workspace, Blockly, res.content);
-    workspace.cleanUp();
-    updatePreview();
-  }
+  const content = await pickTextFile('.txt,text/plain');
+  if (content == null) return;
+  importScript(workspace, Blockly, content);
+  workspace.cleanUp();
+  updatePreview();
 });
 
-document.getElementById('btnSaveWorkspace').addEventListener('click', async () => {
+document.getElementById('btnSaveWorkspace').addEventListener('click', () => {
   const dom = Blockly.Xml.workspaceToDom(workspace);
   const xml = Blockly.Xml.domToPrettyText(dom);
-  const res = await window.scrucky.saveWorkspace(xml);
-  if (res.ok) console.log('Saved project to', res.filePath);
+  downloadText('project.scrucky.xml', xml, 'application/xml');
 });
 
 document.getElementById('btnOpenWorkspace').addEventListener('click', async () => {
-  const res = await window.scrucky.openWorkspace();
-  if (res.ok) {
-    workspace.clear();
-    const dom = Blockly.utils.xml.textToDom(res.content);
-    Blockly.Xml.domToWorkspace(dom, workspace);
-    updatePreview();
-  }
+  const content = await pickTextFile('.xml,application/xml');
+  if (content == null) return;
+  workspace.clear();
+  const dom = Blockly.utils.xml.textToDom(content);
+  Blockly.Xml.domToWorkspace(dom, workspace);
+  updatePreview();
 });

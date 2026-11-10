@@ -1,41 +1,19 @@
 {
   "name": "scrucky",
   "version": "1.0.0",
-  "description": "Scratch-style block editor for DuckyScript (USB Army Knife / Rubber Ducky compatible)",
-  "main": "main.js",
+  "description": "Scratch-style block editor for DuckyScript, served as a static web app",
+  "private": true,
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder"
+    "vendor": "node scripts/vendor-blockly.mjs",
+    "dev": "npm run vendor && node scripts/dev-server.mjs"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/PurpleMartian/Scrucky.git"
   },
-  "author": "",
   "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/PurpleMartian/Scrucky/issues"
-  },
-  "homepage": "https://github.com/PurpleMartian/Scrucky#readme",
+  "type": "module",
   "dependencies": {
     "blockly": "13.2.1"
-  },
-  "devDependencies": {
-    "electron": "44.0.0",
-    "electron-builder": "26.15.3"
-  },
-  "build": {
-    "appId": "com.scrucky.app",
-    "productName": "Scrucky",
-    "files": [
-      "main.js",
-      "preload.js",
-      "index.html",
-      "styles.css",
-      "renderer.js",
-      "src/**/*",
-      "node_modules/**/*"
-    ]
   }
 }

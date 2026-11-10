@@ -1,0 +1,24 @@
+services:
+  scrucky:
+    build:
+      context: .
+      args:
+        # Set to "false" for a trusted internal build if npm can't verify TLS
+        # and you can't supply a proxy CA in ./certs. Prefer the CA route.
+        NPM_STRICT_SSL: "true"
+    image: scrucky:latest
+    container_name: scrucky
+    ports:
+      # host:container — exposes the editor on port 8080 of every host
+      # interface, so other machines on the offline LAN reach it at
+      # http://<host-ip>:8080. Change the left number to use a different
+      # host port, or prefix an interface (e.g. "192.168.1.10:8080:8080").
+      - "8080:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
