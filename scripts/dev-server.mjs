@@ -30,7 +30,7 @@ const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
     let pathname = decodeURIComponent(url.pathname);
-    if (pathname === '/') pathname = '/index.html';
+    if (pathname.endsWith('/')) pathname += 'index.html';
     // Resolve inside root and reject traversal.
     const filePath = normalize(join(root, pathname));
     if (filePath !== root && !filePath.startsWith(root + '/')) {

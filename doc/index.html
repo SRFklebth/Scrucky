@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none';" />
+<title>DuckyScript Reference — Scrucky</title>
+<link rel="stylesheet" href="doc.css" />
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">🦆 DuckyScript Reference</a>
+  <a class="btn" href="../scrucky/">Open the Scrucky editor →</a>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <ul>
+    <li><a href="#intro">What is DuckyScript?</a></li>
+    <li><a href="#ethics">Use it responsibly</a></li>
+    <li><a href="#first">Your first payload</a></li>
+    <li><a href="#comments">Comments</a></li>
+    <li><a href="#typing">Typing text</a></li>
+    <li><a href="#delays">Delays &amp; timing</a></li>
+    <li><a href="#keys">Special keys</a></li>
+    <li><a href="#combos">Key combinations</a></li>
+    <li><a href="#attackmode">ATTACKMODE</a></li>
+    <li><a href="#vars">Variables</a></li>
+    <li><a href="#if">IF / ELSE</a></li>
+    <li><a href="#while">WHILE loops</a></li>
+    <li><a href="#functions">Functions</a></li>
+    <li><a href="#blocks">Blocks ↔ commands</a></li>
+    <li><a href="#tips">Tips &amp; pitfalls</a></li>
+    <li><a href="#defense">How to defend</a></li>
+  </ul>
+</nav>
+
+<main>
+<h1>DuckyScript Reference</h1>
+<p class="lead">A short guide to the DuckyScript commands you can build with Scrucky — for people who want to understand, or write, their own demo payload.</p>
+
+<h2 id="intro">What is DuckyScript?</h2>
+<p>A “BadUSB” device looks like a USB stick but tells the computer it is a <strong>keyboard</strong>. Computers trust keyboards completely, so the moment it is plugged in it can type anything — far faster than a person. <strong>DuckyScript</strong> is the simple language that tells such a device what to type.</p>
+<p>A DuckyScript file is plain text, one command per line, executed top to bottom. That's it: no compiler, no magic — just keystrokes.</p>
+
+<div class="note" id="ethics">
+  <strong>Use it responsibly.</strong> Only run payloads on computers you own or have explicit written permission to test. Keystroke injection on someone else's machine is illegal in most countries. Keep demo payloads harmless — open an editor and type a message, that's enough to make the point.
+</div>
+
+<h2 id="first">Your first payload</h2>
+<p>This opens Notepad on Windows and types a message — the classic, harmless awareness demo:</p>
+<pre>REM Harmless awareness demo
+DELAY 1000
+GUI r
+DELAY 500
+STRING notepad
+ENTER
+DELAY 800
+STRINGLN This computer just trusted an unknown USB device.
+STRINGLN Never plug in USB sticks you found or were given!</pre>
+<p>Line by line: wait a second for the computer to recognise the “keyboard”, press <kbd>Win</kbd>+<kbd>R</kbd> to open the Run dialog, type <code>notepad</code>, press Enter, wait for Notepad to open, then type two lines.</p>
+
+<h2 id="comments">Comments — <code>REM</code></h2>
+<p>Anything after <code>REM</code> is ignored by the device. Use comments to explain what your payload does.</p>
+<pre>REM Author: Workshop group 3
+REM Purpose: show how fast a keyboard device can type</pre>
+
+<h2 id="typing">Typing text</h2>
+<table>
+  <tr><th>Command</th><th>What it does</th></tr>
+  <tr><td><code>STRING text</code></td><td>Types <em>text</em> exactly as written. Does <strong>not</strong> press Enter.</td></tr>
+  <tr><td><code>STRINGLN text</code></td><td>Types <em>text</em> and then presses Enter.</td></tr>
+  <tr><td><code>STRING_DELAY text ms</code></td><td>Types <em>text</em> with a pause of <em>ms</em> milliseconds between characters — great for showing the audience what is happening. (Supported on USB Army Knife / O.MG-style firmware.)</td></tr>
+</table>
+<pre>STRING Hello
+SPACE
+STRINGLN world
+STRING_DELAY Slowly, so you can watch... 80</pre>
+
+<h2 id="delays">Delays &amp; timing</h2>
+<p>The device types much faster than the computer can react. If a window hasn't opened yet, the keystrokes go somewhere else (or nowhere). Delays fix this. All times are in <strong>milliseconds</strong> (1000 ms = 1 second).</p>
+<table>
+  <tr><th>Command</th><th>What it does</th></tr>
+  <tr><td><code>DELAY ms</code></td><td>Waits <em>ms</em> milliseconds once.</td></tr>
+  <tr><td><code>DEFAULT_DELAY ms</code></td><td>Adds a wait of <em>ms</em> after <em>every</em> following command. Useful on slow machines.</td></tr>
+</table>
+<pre>DEFAULT_DELAY 100
+DELAY 2000
+GUI r</pre>
+<p><strong>Rule of thumb:</strong> start every payload with a <code>DELAY</code> of 1000–2000 ms, and add a delay after anything that opens a window.</p>
+
+<h2 id="keys">Special keys</h2>
+<p>Keys that aren't letters are written by name, one per line:</p>
+<table>
+  <tr><th>Group</th><th>Key names</th></tr>
+  <tr><td>Editing</td><td><code>ENTER</code> <code>TAB</code> <code>SPACE</code> <code>BACKSPACE</code> <code>DELETE</code> <code>INSERT</code> <code>ESCAPE</code></td></tr>
+  <tr><td>Navigation</td><td><code>HOME</code> <code>END</code> <code>PAGEUP</code> <code>PAGEDOWN</code> <code>UPARROW</code> <code>DOWNARROW</code> <code>LEFTARROW</code> <code>RIGHTARROW</code></td></tr>
+  <tr><td>Locks</td><td><code>CAPSLOCK</code> <code>NUMLOCK</code> <code>SCROLLLOCK</code></td></tr>
+  <tr><td>System</td><td><code>PRINTSCREEN</code> <code>PAUSE</code> <code>BREAK</code> <code>APP</code> (context-menu key)</td></tr>
+  <tr><td>Function</td><td><code>F1</code> … <code>F12</code></td></tr>
+</table>
+
+<h2 id="combos">Key combinations</h2>
+<p>Hold modifier keys while pressing another key by putting them on one line, modifiers first:</p>
+<table>
+  <tr><th>Modifier</th><th>Key on the keyboard</th></tr>
+  <tr><td><code>GUI</code></td><td>Windows key (⌘ Command on macOS)</td></tr>
+  <tr><td><code>CTRL</code></td><td>Control</td></tr>
+  <tr><td><code>ALT</code></td><td>Alt (⌥ Option on macOS)</td></tr>
+  <tr><td><code>SHIFT</code></td><td>Shift</td></tr>
+</table>
+<pre>GUI r          REM Run dialog (Windows)
+GUI d          REM show desktop
+CTRL ALT t     REM terminal (many Linux desktops)
+GUI SPACE      REM Spotlight (macOS)
+CTRL SHIFT ESCAPE</pre>
+<p class="small">Note: <code>REM</code> must be on its own line in real payloads — the comments above are just for reading.</p>
+
+<h2 id="attackmode">ATTACKMODE</h2>
+<p>Tells a supporting device what to pretend to be:</p>
+<table>
+  <tr><th>Mode</th><th>Device appears as</th></tr>
+  <tr><td><code>ATTACKMODE HID</code></td><td>Keyboard only</td></tr>
+  <tr><td><code>ATTACKMODE STORAGE</code></td><td>USB flash drive only</td></tr>
+  <tr><td><code>ATTACKMODE HID STORAGE</code></td><td>Keyboard and flash drive at the same time</td></tr>
+  <tr><td><code>ATTACKMODE OFF</code></td><td>Disconnected</td></tr>
+</table>
+<p>Simple payloads don't need it — most devices start as a keyboard.</p>
+
+<h2 id="vars">Variables</h2>
+<p>DuckyScript 3.0 can store numbers in variables. Variable names start with <code>$</code>.</p>
+<pre>VAR $count = 0
+$count = $count + 1</pre>
+<p>Operators: <code>+ - * / ^</code>, comparisons <code>== != &lt; &lt;= &gt; &gt;=</code>, logic <code>&amp;&amp; || !</code>, and <code>true</code> / <code>false</code>.</p>
+
+<h2 id="if">IF / ELSE</h2>
+<pre>IF ($count &gt; 3) THEN
+  STRINGLN That's enough!
+ELSE IF ($count == 3) THEN
+  STRINGLN Almost there
+ELSE
+  STRINGLN Keep going
+END_IF</pre>
+
+<h2 id="while">WHILE loops</h2>
+<p>Repeats the block while the condition is true. Scrucky's <em>repeat N times</em> block is turned into exactly this kind of loop with a counter variable.</p>
+<pre>VAR $i = 0
+WHILE ($i &lt; 5)
+  STRINGLN Line number
+  $i = $i + 1
+END_WHILE</pre>
+<div class="note"><strong>Careful:</strong> a loop whose condition never becomes false types forever. Unplug the device to stop it.</div>
+
+<h2 id="functions">Functions</h2>
+<p>Give a group of commands a name and reuse it:</p>
+<pre>FUNCTION open_notepad()
+  GUI r
+  DELAY 500
+  STRINGLN notepad
+  DELAY 800
+END_FUNCTION
+
+open_notepad()
+STRINGLN Hello from a function!</pre>
+
+<h2 id="blocks">Scrucky blocks ↔ DuckyScript</h2>
+<table>
+  <tr><th>Scrucky block</th><th>Generates</th></tr>
+  <tr><td>REM (comment)</td><td><code>REM …</code></td></tr>
+  <tr><td>type text / type text + ENTER / type text … with … ms between characters</td><td><code>STRING</code> / <code>STRINGLN</code> / <code>STRING_DELAY</code></td></tr>
+  <tr><td>wait … ms / set default delay …</td><td><code>DELAY</code> / <code>DEFAULT_DELAY</code></td></tr>
+  <tr><td>press key</td><td><code>ENTER</code>, <code>TAB</code>, <code>F5</code>, …</td></tr>
+  <tr><td>press GUI CTRL ALT SHIFT + key (checkboxes)</td><td><code>GUI CTRL ALT SHIFT key</code></td></tr>
+  <tr><td>ATTACKMODE</td><td><code>ATTACKMODE …</code></td></tr>
+  <tr><td>Variables: set / get (+ expr)</td><td><code>VAR $x = …</code> / <code>$x</code></td></tr>
+  <tr><td>Logic: if / else if / else</td><td><code>IF … THEN … ELSE … END_IF</code></td></tr>
+  <tr><td>Loops: repeat while / until, repeat N times</td><td><code>WHILE … END_WHILE</code></td></tr>
+  <tr><td>Functions: to do something / call</td><td><code>FUNCTION name() … END_FUNCTION</code> / <code>name()</code></td></tr>
+  <tr><td>raw command</td><td>Anything you type, unchanged (for commands Scrucky has no block for yet)</td></tr>
+</table>
+<p>Use <strong>Export .txt</strong> in Scrucky to download the payload, and <strong>Import .txt</strong> to turn a DuckyScript file back into blocks.</p>
+
+<h2 id="tips">Tips &amp; pitfalls</h2>
+<ul>
+  <li><strong>Keyboard layout matters.</strong> The device sends key <em>positions</em>, not letters. A payload written for a US layout types wrong characters on a Swiss/German layout (<code>y</code>↔<code>z</code>, symbols like <code>/ - "</code> move). Configure the device's layout to match the target, or test with plain letters.</li>
+  <li><strong>Add delays generously.</strong> Most failed payloads are timing problems.</li>
+  <li><strong>Different OS, different shortcuts.</strong> <code>GUI r</code> is Windows-only; macOS and Linux need other combos.</li>
+  <li><strong>Test on your own machine first,</strong> with a text editor focused, so nothing unexpected happens.</li>
+</ul>
+
+<h2 id="defense">How to defend against BadUSB</h2>
+<ul>
+  <li>Never plug in USB devices you found, received unexpectedly, or can't account for.</li>
+  <li>Lock your screen (<kbd>Win</kbd>+<kbd>L</kbd>) whenever you leave your computer — a locked screen stops most payloads.</li>
+  <li>Organisations can restrict new USB keyboards with device-control / endpoint policies.</li>
+  <li>Report suspicious USB devices to your IT or security team instead of “just checking what's on it”.</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

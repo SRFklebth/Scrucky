@@ -28,7 +28,18 @@ The app is served by nginx from a container, so it can be reached by anyone on t
 docker compose up -d --build
 ```
 
-Then open `http://<host-ip>:8080` from any machine on the network. To change the port, edit the `ports` mapping in `docker-compose.yml`.
+Then, from any machine on the network:
+
+| URL | What |
+|-----|------|
+| `http://<host-ip>/scrucky/` | The block editor (`http://<host-ip>/` redirects here) |
+| `http://<host-ip>/doc/` | DuckyScript reference for people writing their own payloads (source: `doc/`) |
+
+The container listens on 8080 internally and is published on host port **80**. If port 80 is taken on the host, change the `ports` mapping in `docker-compose.yml` to `"8080:8080"` and add `:8080` to the URLs.
+
+To reach it over Wi-Fi, other devices must be on the same network as the host, the network must allow device-to-device traffic (guest Wi-Fi often has *client isolation* that blocks this), and the host firewall must allow inbound TCP on the published port.
+
+Step-by-step instructions for a workshop (finding your IP, opening the firewall, troubleshooting Wi-Fi): see [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 The container is a static file server only: it runs as a non-root user, read-only, with no backend code.
 

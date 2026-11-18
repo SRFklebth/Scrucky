@@ -21,3 +21,10 @@ build/run on a host is still outstanding.
 - Export downloads `payload.txt`; Import re-creates the blocks; Save/Open project
   round-trips the `.scrucky.xml`.
 - Security headers from `nginx.conf` are present on responses.
+
+## Log
+
+- 2026-11-17: Layout changed to two sub-paths: editor at `/scrucky/`, DuckyScript
+  reference at `/doc/`, `/` redirects to the editor; published on host port 80.
+  Image build still unverified (dev sandbox can't pull base images). Acceptance URLs
+  above now read `http://<host-ip>/scrucky/` and `http://<host-ip>/doc/`.

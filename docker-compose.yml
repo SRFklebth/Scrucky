@@ -9,11 +9,13 @@ services:
     image: scrucky:latest
     container_name: scrucky
     ports:
-      # host:container — exposes the editor on port 8080 of every host
-      # interface, so other machines on the offline LAN reach it at
-      # http://<host-ip>:8080. Change the left number to use a different
-      # host port, or prefix an interface (e.g. "192.168.1.10:8080:8080").
-      - "8080:8080"
+      # host:container — publishes on port 80 of every host interface, so
+      # other machines on the LAN reach http://<host-ip>/scrucky/ and
+      # http://<host-ip>/doc/ without typing a port. If port 80 is already
+      # taken on the host (IIS, Skype, another web server), use "8080:8080"
+      # and browse to http://<host-ip>:8080/scrucky/ instead. Prefix an
+      # interface to bind only one network (e.g. "192.168.1.10:80:8080").
+      - "80:8080"
     restart: unless-stopped
     read_only: true
     tmpfs:
