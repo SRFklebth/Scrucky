@@ -18,7 +18,7 @@ build/run on a host is still outstanding.
 - `docker compose up -d --build` succeeds.
 - Opening `http://<host-ip>:8080` loads the editor, the Blockly workspace renders,
   blocks drag from the toolbox, and the live DuckyScript preview updates.
-- Export downloads `payload.txt`; Import re-creates the blocks; Save/Open project
+- Export downloads `payload.ds`; Import re-creates the blocks; Save/Open project
   round-trips the `.scrucky.xml`.
 - Security headers from `nginx.conf` are present on responses.
 

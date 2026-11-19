@@ -89,7 +89,7 @@ If the Wi-Fi blocks devices from reaching each other:
 1. `docker compose ps` shows the container as running.
 2. <http://localhost/> lands on `/scrucky/` and the block editor appears.
 3. Drag a few blocks: the preview on the right updates.
-4. **Export .txt**, then **Import .txt** the same file: the blocks come back.
+4. **Export .ds**, then **Import .ds** the same file: the blocks come back.
 5. **📖 DuckyScript docs** opens the reference.
 6. From another device on the same Wi-Fi: `http://<your-ip>/scrucky/` loads.
 
@@ -102,7 +102,7 @@ Remove-NetFirewallRule -DisplayName "Scrucky"
 
 ## Good to know
 
-- Scrucky only serves static files. Nothing is uploaded or stored on your laptop: each person's work stays in their own browser until they use **Export .txt** or **Save Project**.
+- Scrucky only serves static files. Nothing is uploaded or stored on your laptop: each person's work stays in their own browser until they use **Export .ds** or **Save Project**.
 - The container runs as a non-root user with a read-only filesystem.
 - The editor warns before a refresh or closed tab would throw away blocks, but tell participants to **Save Project** now and then.
 - After changing the code, rebuild with `docker compose up -d --build`.

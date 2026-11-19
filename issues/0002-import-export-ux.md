@@ -5,7 +5,7 @@ Priority: medium
 Depends on: 0001
 
 ## Goal
-Make the four toolbar buttons (Import/Export .txt, Open/Save Project) easier to
+Make the four toolbar buttons (Import/Export .ds, Open/Save Project) easier to
 understand for a first-time, non-technical audience.
 
 ## Context / notes

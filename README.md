@@ -2,7 +2,7 @@
 
 A **Scratch-style visual block editor for [DuckyScript](https://docs.hak5.org/hak5-usb-rubber-ducky/)**, served as a static web app.
 
-Scrucky is a teaching aid for security-awareness demonstrations: it shows, visually, how a USB device that pretends to be a keyboard (a "BadUSB" / Rubber Ducky–class device) is programmed. Users drag blocks together, see the generated DuckyScript update live, and export it as a `.txt` payload. The point is to make the mechanism legible to a non-technical audience so they understand why an unknown USB stick is dangerous.
+Scrucky is a teaching aid for security-awareness demonstrations: it shows, visually, how a USB device that pretends to be a keyboard (a "BadUSB" / Rubber Ducky–class device) is programmed. Users drag blocks together, see the generated DuckyScript update live, and export it as a `.ds` payload. The point is to make the mechanism legible to a non-technical audience so they understand why an unknown USB stick is dangerous.
 
 > Intended for authorized security education and awareness demonstrations.
 

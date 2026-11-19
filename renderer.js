@@ -161,7 +161,7 @@ function pickTextFile(accept) {
 
 document.getElementById('btnSaveScript').addEventListener('click', () => {
   const code = updatePreview();
-  downloadText('payload.txt', code, 'text/plain');
+  downloadText('payload.ds', code, 'text/plain');
 });
 
 // True once the user has added anything beyond the fixed start block.
@@ -177,7 +177,7 @@ function confirmReplace() {
 }
 
 document.getElementById('btnOpenScript').addEventListener('click', async () => {
-  const content = await pickTextFile('.txt,text/plain');
+  const content = await pickTextFile('.ds,.txt,text/plain');
   if (content == null || !confirmReplace()) return;
   try {
     importScript(workspace, Blockly, content);
