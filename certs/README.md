@@ -4,8 +4,9 @@ Drop your network's TLS-intercepting **root CA** here as a PEM file ending in
 `.crt` (e.g. `proxy-ca.crt`) if `npm install` fails during the Docker build with
 `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`.
 
-The Dockerfile copies this directory into the build image's trust store and runs
-`update-ca-certificates`, so npm (via `NODE_EXTRA_CA_CERTS`) will trust your proxy.
+The Dockerfile joins every `*.crt` here into one bundle and points Node/npm at it
+via `NODE_EXTRA_CA_CERTS`, so npm will trust your proxy. This happens only in the
+build stage; no certificate ends up in the final image. Files here are git-ignored.
 
 Leave it empty (just `.gitkeep`) if your build network doesn't intercept TLS.
 

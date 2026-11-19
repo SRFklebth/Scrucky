@@ -26,7 +26,9 @@ RUN node scripts/vendor-blockly.mjs
 
 # ---- Stage 2: static runtime ----
 # Unprivileged nginx: runs as a non-root user and listens on 8080.
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
+# `stable-alpine` tracks nginx's current stable line, so a rebuild with
+# `docker compose build --pull` picks up security fixes.
+FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 # Two static sites under one server:
 #   /scrucky/  -> the block editor

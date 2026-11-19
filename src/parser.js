@@ -28,6 +28,10 @@ function classify(rawLine) {
   if ((m = /^DELAY\s+(\d+)$/i.exec(line))) return { type: 'ducky_delay', MS: m[1] };
   if ((m = /^ATTACKMODE\s+(.+)$/i.exec(line))) return { type: 'ducky_attackmode', MODE: m[1].trim().toUpperCase() };
   if ((m = /^VAR\s+\$(\w+)\s*=\s*(.+)$/i.exec(line))) return { type: 'variables_set', VAR: m[1], EXPR: m[2] };
+  // Reassignment (`$x = ...`), as emitted for a variable's 2nd+ assignment and
+  // for "change by". Imported as a set block; the generator re-emits it as a
+  // reassignment because the variable is already declared.
+  if ((m = /^\$(\w+)\s*=\s*(.+)$/.exec(line))) return { type: 'variables_set', VAR: m[1], EXPR: m[2] };
   if ((m = /^IF\s*\((.*)\)\s*THEN$/i.exec(line))) return { type: 'if', COND: m[1] };
   if ((m = /^ELSE\s+IF\s*\((.*)\)\s*THEN$/i.exec(line))) return { type: 'elseif', COND: m[1] };
   if (/^ELSE$/i.test(line)) return { type: 'else' };

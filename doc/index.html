@@ -109,12 +109,14 @@ GUI r</pre>
   <tr><td><code>ALT</code></td><td>Alt (⌥ Option on macOS)</td></tr>
   <tr><td><code>SHIFT</code></td><td>Shift</td></tr>
 </table>
-<pre>GUI r          REM Run dialog (Windows)
-GUI d          REM show desktop
-CTRL ALT t     REM terminal (many Linux desktops)
-GUI SPACE      REM Spotlight (macOS)
-CTRL SHIFT ESCAPE</pre>
-<p class="small">Note: <code>REM</code> must be on its own line in real payloads — the comments above are just for reading.</p>
+<table>
+  <tr><th>Line</th><th>Does</th></tr>
+  <tr><td><code>GUI r</code></td><td>Opens the Run dialog (Windows)</td></tr>
+  <tr><td><code>GUI d</code></td><td>Shows the desktop (Windows)</td></tr>
+  <tr><td><code>CTRL SHIFT ESCAPE</code></td><td>Opens Task Manager (Windows)</td></tr>
+  <tr><td><code>CTRL ALT t</code></td><td>Opens a terminal (many Linux desktops)</td></tr>
+  <tr><td><code>GUI SPACE</code></td><td>Opens Spotlight search (macOS)</td></tr>
+</table>
 
 <h2 id="attackmode">ATTACKMODE</h2>
 <p>Tells a supporting device what to pretend to be:</p>
@@ -172,10 +174,10 @@ STRINGLN Hello from a function!</pre>
   <tr><td>press key</td><td><code>ENTER</code>, <code>TAB</code>, <code>F5</code>, …</td></tr>
   <tr><td>press GUI CTRL ALT SHIFT + key (checkboxes)</td><td><code>GUI CTRL ALT SHIFT key</code></td></tr>
   <tr><td>ATTACKMODE</td><td><code>ATTACKMODE …</code></td></tr>
-  <tr><td>Variables: set / get (+ expr)</td><td><code>VAR $x = …</code> / <code>$x</code></td></tr>
+  <tr><td>Variables: set / change by / get (+ expr)</td><td><code>VAR $x = …</code> the first time, then <code>$x = …</code> / <code>$x = $x + 1</code> / <code>$x</code></td></tr>
   <tr><td>Logic: if / else if / else</td><td><code>IF … THEN … ELSE … END_IF</code></td></tr>
   <tr><td>Loops: repeat while / until, repeat N times</td><td><code>WHILE … END_WHILE</code></td></tr>
-  <tr><td>Functions: to do something / call</td><td><code>FUNCTION name() … END_FUNCTION</code> / <code>name()</code></td></tr>
+  <tr><td>Functions: to do something / call (with or without return)</td><td><code>FUNCTION name() … RETURN … END_FUNCTION</code> / <code>name()</code></td></tr>
   <tr><td>raw command</td><td>Anything you type, unchanged (for commands Scrucky has no block for yet)</td></tr>
 </table>
 <p>Use <strong>Export .txt</strong> in Scrucky to download the payload, and <strong>Import .txt</strong> to turn a DuckyScript file back into blocks.</p>

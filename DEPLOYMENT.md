@@ -44,14 +44,14 @@ Windows needs to accept incoming connections on port 80:
 2. In an **admin** PowerShell:
 
    ```powershell
-   New-NetFirewallRule -DisplayName "Scrucky" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow -Profile Private
+   New-NetFirewallRule -DisplayName "Scrucky" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow -Profile Private -RemoteAddress LocalSubnet
    ```
 
-   To remove the rule after the session:
+   `-Profile Private` keeps the rule off public networks (hotel, café).
+   `-RemoteAddress LocalSubnet` only accepts devices on your own network.
 
-   ```powershell
-   Remove-NetFirewallRule -DisplayName "Scrucky"
-   ```
+On a company laptop, the firewall may be managed centrally and override this
+rule. Check with IT beforehand if you're unsure.
 
 ## 4. Share the address
 
@@ -77,8 +77,33 @@ If the Wi-Fi blocks devices from reaching each other:
 3. The address is usually `http://192.168.137.1/scrucky/`. Check with `ipconfig` under "Local Area Connection\* …".
 4. The firewall rule must also cover this network. If it's set to *Public*, add `-Profile Private,Public` to the rule, or switch that network to Private.
 
+## Before the workshop
+
+- [ ] Build the day before, on a network with internet access. At the venue it then runs without internet.
+- [ ] Run through the checks in "Quick test" below.
+- [ ] Test from a phone on the venue's Wi-Fi (or your hotspot) if you can get there early.
+- [ ] Have the address ready as a QR code or on a slide.
+
+## Quick test
+
+1. `docker compose ps` shows the container as running.
+2. <http://localhost/> lands on `/scrucky/` and the block editor appears.
+3. Drag a few blocks: the preview on the right updates.
+4. **Export .txt**, then **Import .txt** the same file: the blocks come back.
+5. **📖 DuckyScript docs** opens the reference.
+6. From another device on the same Wi-Fi: `http://<your-ip>/scrucky/` loads.
+
+## After the session
+
+```powershell
+docker compose down
+Remove-NetFirewallRule -DisplayName "Scrucky"
+```
+
 ## Good to know
 
 - Scrucky only serves static files. Nothing is uploaded or stored on your laptop: each person's work stays in their own browser until they use **Export .txt** or **Save Project**.
 - The container runs as a non-root user with a read-only filesystem.
+- The editor warns before a refresh or closed tab would throw away blocks, but tell participants to **Save Project** now and then.
 - After changing the code, rebuild with `docker compose up -d --build`.
+- To also get the latest nginx/Node base images (security updates), run `docker compose build --pull` and then `docker compose up -d`.

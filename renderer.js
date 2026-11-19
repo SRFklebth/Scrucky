@@ -164,11 +164,27 @@ document.getElementById('btnSaveScript').addEventListener('click', () => {
   downloadText('payload.txt', code, 'text/plain');
 });
 
+// True once the user has added anything beyond the fixed start block.
+function hasUserBlocks() {
+  return workspace.getAllBlocks(false).some((b) => b.type !== 'ducky_start');
+}
+
+// Asked after the file is picked (not before): opening the file picker needs a
+// fresh user click, which a confirm() dialog in between can use up.
+function confirmReplace() {
+  return !hasUserBlocks()
+    || window.confirm('This replaces the blocks currently in the editor. Continue?');
+}
+
 document.getElementById('btnOpenScript').addEventListener('click', async () => {
   const content = await pickTextFile('.txt,text/plain');
-  if (content == null) return;
-  importScript(workspace, Blockly, content);
-  workspace.cleanUp();
+  if (content == null || !confirmReplace()) return;
+  try {
+    importScript(workspace, Blockly, content);
+    workspace.cleanUp();
+  } catch (err) {
+    window.alert(`Could not import this file: ${err.message}`);
+  }
   updatePreview();
 });
 
@@ -181,8 +197,28 @@ document.getElementById('btnSaveWorkspace').addEventListener('click', () => {
 document.getElementById('btnOpenWorkspace').addEventListener('click', async () => {
   const content = await pickTextFile('.xml,application/xml');
   if (content == null) return;
+  // Parse before clearing, so a wrong or broken file doesn't wipe the editor.
+  let dom;
+  try {
+    dom = Blockly.utils.xml.textToDom(content);
+  } catch (err) {
+    window.alert('This is not a Scrucky project file (.scrucky.xml).');
+    return;
+  }
+  if (!confirmReplace()) return;
   workspace.clear();
-  const dom = Blockly.utils.xml.textToDom(content);
-  Blockly.Xml.domToWorkspace(dom, workspace);
+  try {
+    Blockly.Xml.domToWorkspace(dom, workspace);
+  } catch (err) {
+    window.alert(`Could not fully load this project: ${err.message}`);
+  }
+  if (!workspace.getAllBlocks(false).some((b) => b.type === 'ducky_start')) seedStart();
   updatePreview();
+});
+
+// Warn before a refresh or closed tab throws away unsaved blocks.
+window.addEventListener('beforeunload', (e) => {
+  if (!hasUserBlocks()) return;
+  e.preventDefault();
+  e.returnValue = '';
 });

@@ -13,11 +13,24 @@ function createGenerator(Blockly) {
 
   const q = (s) => String(s == null ? '' : s);
 
-  gen.forBlock['ducky_start'] = function (block) {
-    return gen.statementToCode(block, 'DO0') || '';
+  // Track which variables have been declared with VAR in the current run, so
+  // only the first assignment declares (`VAR $x = 1`) and later ones reassign
+  // (`$x = 2`). Redeclaring a variable is an error on DuckyScript 3.0
+  // firmware — e.g. a "set variable" block inside a loop.
+  const baseInit = typeof gen.init === 'function' ? gen.init.bind(gen) : () => {};
+  gen.init = function (workspace) {
+    baseInit(workspace);
+    gen.declaredVars_ = new Set();
   };
-  // ducky_start actually has no statement input defined (nextStatement only);
-  // blocks are simply chained below it, so just fall through to the next block.
+  function assign(varName, value) {
+    if (!gen.declaredVars_) gen.declaredVars_ = new Set();
+    if (gen.declaredVars_.has(varName)) return `$${varName} = ${value}\n`;
+    gen.declaredVars_.add(varName);
+    return `VAR $${varName} = ${value}\n`;
+  }
+
+  // ducky_start has no statement input (nextStatement only); blocks are simply
+  // chained below it, so it emits nothing and scrub_ continues with the next.
   gen.forBlock['ducky_start'] = function () {
     return '';
   };
@@ -77,7 +90,14 @@ function createGenerator(Blockly) {
   gen.forBlock['variables_set'] = function (block) {
     const varName = block.getField('VAR').getText();
     const value = gen.valueToCode(block, 'VALUE', 0) || '0';
-    return `VAR $${varName} = ${value}\n`;
+    return assign(varName, value);
+  };
+
+  // "change <var> by <n>" from the Variables category.
+  gen.forBlock['math_change'] = function (block) {
+    const varName = block.getField('VAR').getText();
+    const delta = gen.valueToCode(block, 'DELTA', 0) || '0';
+    return assign(varName, `$${varName} + ${delta}`);
   };
 
   gen.forBlock['variables_get'] = function (block) {
@@ -168,6 +188,27 @@ function createGenerator(Blockly) {
   gen.forBlock['procedures_callnoreturn'] = function (block) {
     const name = block.getFieldValue('NAME');
     return `${name}()\n`;
+  };
+
+  // The Functions category also offers "with return" variants.
+  gen.forBlock['procedures_defreturn'] = function (block) {
+    const name = block.getFieldValue('NAME');
+    const branch = gen.statementToCode(block, 'STACK');
+    const value = gen.valueToCode(block, 'RETURN', 0);
+    const ret = value ? `${gen.INDENT}RETURN ${value}\n` : '';
+    return `FUNCTION ${name}()\n${branch}${ret}END_FUNCTION\n`;
+  };
+
+  gen.forBlock['procedures_callreturn'] = function (block) {
+    return [`${block.getFieldValue('NAME')}()`, 0];
+  };
+
+  // "if <cond> return <value>" — only valid inside a function block.
+  gen.forBlock['procedures_ifreturn'] = function (block) {
+    const cond = gen.valueToCode(block, 'CONDITION', 0) || 'false';
+    const value = block.getInput('VALUE') ? gen.valueToCode(block, 'VALUE', 0) : '';
+    const ret = value ? `RETURN ${value}` : 'RETURN';
+    return `IF (${cond}) THEN\n${gen.INDENT}${ret}\nEND_IF\n`;
   };
 
   return gen;
